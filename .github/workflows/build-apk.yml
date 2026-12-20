@@ -66,8 +66,7 @@ jobs:
       - name: Build APK release
         run: |
           flutter build apk --release \
-            --dart-define=API_BASE_URL=https://api.vibechat.barz.web.id || \
-            echo "::warning::flutter build keluar non-zero — cek lokasi apk alternatif"
+            --dart-define=API_BASE_URL=https://api.vibechat.barz.web.id
 
       - name: Locate & rename APK (multi-path fallback)
         run: |
@@ -94,3 +93,18 @@ jobs:
           name: vibechat-apk
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
+
+      - name: Create GitHub Release + upload APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK="build/app/outputs/flutter-apk/VibeChat-v1.0.0-release.apk"
+          if [ -f "$APK" ]; then
+            gh release create v1.0.0 "$APK" \
+              --title "VibeChat v1.0.0" \
+              --notes "Rilis pertama VibeChat — chat 1-1 & grup, call WebRTC, status 24 jam, channel, backup Google Drive, owner panel. Unduh APK di bawah dan install (izinkan install dari sumber tidak dikenal)." \
+              --repo "$GITHUB_REPOSITORY" || \
+            gh release upload v1.0.0 "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            echo "::warning::APK tidak ada, release dilewati"
+          fi
