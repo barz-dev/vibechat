@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyADZ56blq7HiJV-cH8Ul8r3xNoKuJXLoCo</string>
+	<key>GCM_SENDER_ID</key>
+	<string>394793162820</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.barz.vibechat</string>
+	<key>PROJECT_ID</key>
+	<string>vibechat-518216</string>
+	<key>STORAGE_BUCKET</key>
+	<string>vibechat-518216.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false/>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false/>
+	<key>IS_APPINVITE_ENABLED</key>
+	<false/>
+	<key>IS_GCM_ENABLED</key>
+	<true/>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true/>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:394793162820:ios:b68bca1e5182ce7d92c411</string>
+</dict>
+</plist>

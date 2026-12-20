@@ -1,0 +1,139 @@
+rules_version = '2';
+
+// VibeChat - Firestore Security Rules
+// Backend (Vercel Functions) mengakses Firestore via REST + OAuth sehingga
+// melewati rules ini (sisi server, terpercaya). Rules ini menjaga akses
+// LANGSUNG dari aplikasi mobile ke database.
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function chatMembers(chatId) {
+      return get(/databases/$(db)/documents/chats/$(chatId)).data.members;
+    }
+
+    // ---------- Profil pengguna ----------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+                    && !('role' in request.resource.data)
+                    && !('is_banned' in request.resource.data);
+      // role / is_banned hanya boleh diubah oleh backend, bukan client
+      allow update: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.is_banned == resource.data.is_banned;
+      allow delete: if false;
+    }
+
+    // ---------- Chat 1-1 & grup ----------
+    match /chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.members;
+      // Keanggotaan (add/kick) dimediasi backend lewat REST -> aturan di bawah
+      // melarang client mengubah daftar anggota (mencegah kick sembarangan).
+      allow update: if signedIn() && request.auth.uid in resource.data.members
+                    && request.resource.data.members.toSet()
+                       .hasSubset(resource.data.members.toSet());
+      allow delete: if false;
+
+      match /messages/{msgId} {
+        allow read: if signedIn() && request.auth.uid in chatMembers(chatId);
+        allow create: if signedIn()
+                      && request.resource.data.senderId == request.auth.uid
+                      && request.auth.uid in chatMembers(chatId);
+        // Sender boleh update pesannya sendiri: hapus-untuk-semua (flag), reaksi
+        allow update: if signedIn() && request.auth.uid == resource.data.senderId;
+        allow delete: if false;
+      }
+
+      // Indikator "sedang mengetik..."
+      match /typing/{uid} {
+        allow read: if signedIn() && request.auth.uid in chatMembers(chatId);
+        allow write: if signedIn() && request.auth.uid == uid;
+      }
+
+      // Receipts: centang 1 / 2 / biru per user per chat
+      match /receipts/{uid} {
+        allow read: if signedIn() && request.auth.uid in chatMembers(chatId);
+        allow write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // ---------- Status / Story (24 jam) ----------
+    match /statuses/{uid}/items/{itemId} {
+      allow read: if signedIn();            // privasi difilter client sesuai setting
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update, delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Daftar siapa yang melihat status
+    match /statusViews/{itemId}/viewers/{viewerUid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == viewerUid;
+      allow delete: if false;
+    }
+
+    // ---------- Channel publik ----------
+    match /channels/{cid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /posts/{pid} {
+        allow read: if signedIn();
+        // Hanya owner channel yang boleh posting
+        allow create: if signedIn()
+                      && request.resource.data.authorUid == request.auth.uid
+                      && get(/databases/$(db)/documents/channels/$(cid)).data.ownerUid
+                         == request.auth.uid;
+        allow update: if false;
+        allow delete: if signedIn()
+                      && get(/databases/$(db)/documents/channels/$(cid)).data.ownerUid
+                         == request.auth.uid;
+      }
+
+      // Follow / unfollow: hanya untuk diri sendiri
+      match /followers/{uid} {
+        allow read: if signedIn();
+        allow create, delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // ---------- Signaling panggilan (WebRTC) ----------
+    match /calls/{callId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+      allow create: if signedIn() && request.auth.uid in request.resource.data.participants;
+      allow update: if signedIn() && request.auth.uid in resource.data.participants;
+      allow delete: if signedIn() && request.auth.uid in resource.data.participants;
+
+      match /signals/{sigId} {
+        allow read, write: if signedIn()
+          && request.auth.uid in
+             get(/databases/$(db)/documents/calls/$(callId)).data.participants;
+      }
+    }
+
+    // ---------- Token FCM per perangkat ----------
+    match /deviceTokens/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- Broadcast (hanya backend yang menulis, via REST) ----------
+    match /broadcasts/{bid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- Daftar blokir user ----------
+    match /blocks/{uid}/list/{targetUid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
