@@ -1,0 +1,40 @@
+# VibeChat .gitignore — ATURAN WAJIB SECRITY
+.env
+.env.*
+!.env.example
+*.json.key
+service-account*.json
+adc.json
+key.properties
+*.jks
+*.keystore
+android/app/vibechat-release.jks
+
+# Build & cache
+build/
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flutter generated
+**/GeneratedPluginRegistrant.*
+ios/Pods/
+ios/.symlinks/
+android/.gradle/
+android/local.properties
+android/key.properties

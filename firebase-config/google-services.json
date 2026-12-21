@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "394793162820",
+    "project_id": "vibechat-518216",
+    "storage_bucket": "vibechat-518216.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:394793162820:android:9db6ae0c92f37e0c92c411",
+        "android_client_info": {
+          "package_name": "com.barz.vibechat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAK-zkr5DCtkCbujHEucA7TFjPPrJkQ50"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
