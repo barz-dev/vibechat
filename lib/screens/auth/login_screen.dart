@@ -73,24 +73,26 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // === logo ala WA (gelembung chat + telpon, hijau) ===
+                  // === logo Cartoon: gelembung chat kuning + border navy ===
                   Center(
                     child: Container(
                       width: 92,
                       height: 92,
                       decoration: BoxDecoration(
-                        color: dark ? AppTheme.waTeal : AppTheme.waGreen,
+                        color: AppTheme.cartoonYellow,
                         shape: BoxShape.circle,
+                        border: Border.all(color: AppTheme.cartoonBorder, width: 1.5),
+                        boxShadow: AppTheme.shadowLight(off: 4),
                       ),
                       child: const Icon(Icons.chat_rounded,
-                          color: Colors.white, size: 46),
+                          color: AppTheme.cartoonNavyText, size: 46),
                     ),
                   ),
                   const SizedBox(height: 22),
                   Text('VibeChat',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          fontSize: 30, fontWeight: FontWeight.w600,
+                          fontSize: 32, fontWeight: FontWeight.w800,
                           color: fg)),
                   const SizedBox(height: 6),
                   Text('Masuk untuk mulai mengobrol',
@@ -155,8 +157,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                   const SizedBox(height: 14),
                   NeuButton(
-                    label: 'Daftar akun baru',
-                    variant: NeuVariant.plain,
+                    label: 'DAFTAR AKUN BARU',
+                    variant: NeuVariant.cta,
                     onPressed: () => Navigator.push(context, MaterialPageRoute(
                       builder: (_) => const RegisterScreen(),
                     )),

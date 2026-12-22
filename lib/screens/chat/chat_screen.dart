@@ -564,7 +564,12 @@ class _MessageBubbleState extends State<MessageBubble> {
               color: Theme.of(context).brightness == Brightness.dark
                   ? AppTheme.bubbleInDark
                   : Colors.white,
-              borderRadius: BorderRadius.circular(10)),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppTheme.dBorder
+                      : AppTheme.cartoonBorder,
+                  width: 1.2)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.block, size: 14,
                 color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -596,12 +601,16 @@ class _MessageBubbleState extends State<MessageBubble> {
                     ? AppTheme.bubbleInDark
                     : AppTheme.bubbleInLight),
             borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(10),
-              topRight: const Radius.circular(10),
-              bottomLeft: Radius.circular(widget.isMine ? 10 : 2),
-              bottomRight: Radius.circular(widget.isMine ? 2 : 10),
+              topLeft: const Radius.circular(12),
+              topRight: const Radius.circular(12),
+              bottomLeft: Radius.circular(widget.isMine ? 12 : 3),
+              bottomRight: Radius.circular(widget.isMine ? 3 : 12),
             ),
-            boxShadow: AppTheme.shadowLight(off: 1),
+            border: Border.all(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppTheme.dBorder
+                    : AppTheme.cartoonBorder,
+                width: 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

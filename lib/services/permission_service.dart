@@ -51,6 +51,30 @@ class PermissionService {
   /// Kontak (teman di VibeChat dari kontak HP) — opsional.
   Future<bool> ensureContacts() => _ensure(Permission.contacts);
 
+  /// Izin LATAR BELAKANG utk auto-update (Android: pengecualian optimasi
+  /// baterai agar Timer cek update tetap jalan saat app di background).
+  /// Tidak melempar; kembalikan status terakhir.
+  Future<bool> ensureBackgroundRun() async {
+    try {
+      if (!Platform.isAndroid) return true;
+      if (await Permission.ignoreBatteryOptimizations.isGranted) return true;
+      final r = await Permission.ignoreBatteryOptimizations.request();
+      return r.isGranted;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Status izin latar belakang (tanpa meminta).
+  Future<bool> isBackgroundAllowed() async {
+    try {
+      if (!Platform.isAndroid) return true;
+      return await Permission.ignoreBatteryOptimizations.isGranted;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> _ensure(Permission p) async {
     try {
       if (!Platform.isAndroid && !Platform.isIOS) return true;

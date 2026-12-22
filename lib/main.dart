@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme.dart';
 import 'services/auth_service.dart';
@@ -101,11 +102,48 @@ class _AuthGateState extends State<_AuthGate> {
     // (dianggap granted -> tidak muncul dialog ulang; denied -> tanya sekali)
     unawaited(PermissionService.instance.requestStartupNotifications());
 
+    // ===== Izin LATAR BELAKANG utk auto-update (sekali saja, ada penjelasan) =====
+    unawaited(_maybeAskBackgroundPermission(auth));
+
     if (!auth.isLoggedIn) return;
 
     // Firebase + FCM di belakang layar — UI TIDAK MENUNGGU ini.
     unawaited(_initFcmBackground());
     unawaited(_backgroundTasks());
+  }
+
+  /// Dialog penjelasan + request izin berjalan di latar belakang (Android:
+  /// pengecualian optimasi baterai) supaya cek auto-update tetap jalan.
+  /// Hanya tanya SEKALI per instalasi (flag di SharedPreferences).
+  Future<void> _maybeAskBackgroundPermission(AuthService auth) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      if (sp.getBool('bg_perm_asked') == true) return;
+      if (!auth.isLoggedIn) return; // belum login -> nanti setelah login
+      await sp.setBool('bg_perm_asked', true);
+      if (!mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Izinkan cek update di latar belakang?'),
+          content: const Text(
+              'VibeChat perlu berjalan di latar belakang untuk mengecek '
+              'pembaruan otomatis dan memberi notifikasi saat ada versi baru. '
+              'Kamu akan diminta mengizinkan pengecualian optimasi baterai.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Nanti')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Izinkan')),
+          ],
+        ),
+      );
+      if (ok == true) {
+        await PermissionService.instance.ensureBackgroundRun();
+      }
+    } catch (_) {}
   }
 
   Future<void> _initFcmBackground() async {
@@ -162,10 +200,13 @@ class _SplashView extends StatelessWidget {
             width: 92,
             height: 92,
             decoration: BoxDecoration(
-              color: dark ? AppTheme.waTeal : AppTheme.waGreen,
+              color: AppTheme.cartoonYellow,
               shape: BoxShape.circle,
+              border: Border.all(color: AppTheme.cartoonBorder, width: 1.5),
+              boxShadow: AppTheme.shadowLight(off: 4),
             ),
-            child: const Icon(Icons.chat_rounded, color: Colors.white, size: 46),
+            child: const Icon(Icons.chat_rounded,
+                color: AppTheme.cartoonNavyText, size: 46),
           ),
           const SizedBox(height: 18),
           Text('VibeChat',

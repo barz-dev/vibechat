@@ -150,12 +150,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? 'Minimal 8 karakter' : null,
                 ),
                 const SizedBox(height: 20),
-                FilledButton(
+                NeuButton(
+                  label: 'DAFTAR SEKARANG',
+                  icon: Icons.rocket_launch_rounded,
+                  variant: NeuVariant.cta,
                   onPressed: _loading ? null : _register,
-                  child: _loading
-                      ? const SizedBox(height: 22, width: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : const Text('Daftar'),
                 ),
                 const SizedBox(height: 12),
                 const Text(

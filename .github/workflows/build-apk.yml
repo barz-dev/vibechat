@@ -122,14 +122,13 @@ jobs:
           if [ -f "$APK" ]; then
             gh release create "$TAG" "$APK" \
               --title "VibeChat $TAG" \
-              --notes "Rilis otomatis dari GitHub Actions.
+              --notes "Rilis otomatis dari GitHub Actions (build RELEASE signed).
 
-          **Fitur v$VERSION**
-          - FIX STUCK DI LOGO: startup sekarang terjamin selesai (bootstrap + FCM tidak lagi bisa menggantung; UI tampil maksimal 12 detik setelah buka).
-          - IZIN ALA WHATSAPP: izin notifikasi diminta saat app pertama dibuka; kamera/mikrofon/galeri/lokasi diminta tepat saat fitur dipakai; ada layar Izin aplikasi di Pengaturan.
-          - AKUN BISNIS: daftar akun bisnis (logo, nama, kategori, alamat, jam buka, email, website, deskripsi) -> daftar tunggu -> verifikasi owner di Owner Panel -> profil bisnis tampil di profil.
-          - AUTO-UPDATE: scan rilis baru otomatis (banner + notifikasi + unduh APK langsung).
-          - Chat 1-1 & grup, call WebRTC, status 24 jam, channel, backup terenkripsi tetap lengkap.
+          **VibeChat v$VERSION — design system Cartoon (Neo-Brutalism)**
+          - UI BARU: font Plus Jakarta Sans, border navy 1.5px + hard shadow 0_3px_0, CTA pill kuning, tombol utama pill biru — struktur & alur tetap klon WhatsApp (tab Chats/Updates/Komunitas/Panggilan, bubble + centang, filter chips).
+          - PANDUAN KONTAK: halaman pilih kontak kini punya panduan “ara menambah kontak” + izin kontak + hasil pencarian tersusun A-Z.
+          - IZIN LATAR BELAKANG: auto-update minta izin berjalan di background (pengecualian optimasi baterai) supaya cek versi baru tetap jalan saat app di background; ada kartu status di Pembaruan Aplikasi.
+          - Chat 1-1 & grup, call WebRTC, status 24 jam, channel, backup, akun bisnis, owner panel tetap lengkap.
 
           Install: unduh APK di bawah, izinkan *Install aplikasi tidak dikenal* untuk VibeChat." \
               --repo "$GITHUB_REPOSITORY" || \

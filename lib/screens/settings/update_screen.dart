@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
+import '../../services/permission_service.dart';
 import '../../services/update_service.dart';
 import '../../widgets/common.dart';
 
@@ -200,6 +201,93 @@ class _UpdateSheet extends StatelessWidget {
   }
 }
 
+/// Kartu izin LATAR BELAKANG: auto-update butuh app tetap bisa jalan
+/// di background (pengecualian optimasi baterai di Android).
+class _BackgroundPermCard extends StatefulWidget {
+  const _BackgroundPermCard();
+  @override
+  State<_BackgroundPermCard> createState() => _BackgroundPermCardState();
+}
+
+class _BackgroundPermCardState extends State<_BackgroundPermCard> {
+  bool? _allowed;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final ok = await PermissionService.instance.isBackgroundAllowed();
+    if (mounted) setState(() => _allowed = ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final allowed = _allowed == true;
+    return NeuCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 40, height: 40,
+            decoration: BoxDecoration(
+              color: allowed
+                  ? (dark ? AppTheme.waChipSelDark : AppTheme.waGreenSoft)
+                  : (dark ? AppTheme.dSurface : AppTheme.cartoonSky),
+              shape: BoxShape.circle,
+              border: Border.all(
+                  color: dark ? AppTheme.dBorder : AppTheme.cartoonBorder,
+                  width: 1.5),
+            ),
+            child: Icon(allowed ? Icons.check_circle : Icons.nightlight_round,
+                size: 20,
+                color: allowed
+                    ? (dark ? AppTheme.cartoonSky : AppTheme.cartoonNavyText)
+                    : AppTheme.cartoonNavyText),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              Text('Cek update di latar belakang',
+                  style: TextStyle(
+                      fontFamily: AppTheme.fontBody,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: dark ? AppTheme.dCream : AppTheme.ink)),
+              Text(
+                allowed
+                    ? 'Aktif — VibeChat boleh berjalan di background'
+                    : 'Belum diizinkan — update hanya tercek saat app dibuka',
+                style: TextStyle(
+                    fontFamily: AppTheme.fontBody,
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            ]),
+          ),
+        ]),
+        if (!allowed) ...[
+          const SizedBox(height: 12),
+          NeuButton(
+            label: 'IZINKAN DI LATAR BELAKANG',
+            icon: Icons.battery_saver,
+            height: 44,
+            fontSize: 12.5,
+            variant: NeuVariant.cta,
+            onPressed: () async {
+              await PermissionService.instance.ensureBackgroundRun();
+              await _refresh();
+            },
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
 String _size(int b) {
   if (b <= 0) return 'APK';
   if (b < 1024 * 1024) return '${(b / 1024).toStringAsFixed(0)} KB';
@@ -295,6 +383,8 @@ class UpdateScreen extends StatelessWidget {
             ],
           ]),
         ),
+        const SizedBox(height: 16),
+        const _BackgroundPermCard(),
         const SizedBox(height: 16),
         SectionLabel('cara kerja pembaruan'),
         NeuCard(

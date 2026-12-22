@@ -1,7 +1,7 @@
 name: vibechat
 description: "VibeChat — aplikasi chat lengkap ala WhatsApp: chat 1-1 & grup, call WebRTC, status 24 jam, channel, backup terenkripsi, owner panel, auto-update."
 publish_to: "none"
-version: 1.3.0+4
+version: 1.4.0+5
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -64,3 +64,18 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+
+  # Design system "Cartoon": Plus Jakarta Sans (400-800, heading font-black)
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-800.ttf
+          weight: 800

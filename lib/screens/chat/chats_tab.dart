@@ -15,6 +15,7 @@ import '../../services/auth_service.dart';
 import '../../services/chat_service.dart';
 import '../../widgets/common.dart';
 import 'chat_screen.dart';
+import 'new_chat_screen.dart';
 
 class ChatsTab extends StatefulWidget {
   const ChatsTab({super.key});
@@ -183,11 +184,14 @@ class _ChatsTabState extends State<ChatsTab> {
             onRefresh: svc.refreshChats,
             child: chats.isEmpty
                 ? ListView(children: [
-                    const SizedBox(height: 130),
+                    const SizedBox(height: 120),
                     EmptyState(
                       icon: Icons.chat_bubble_outline_rounded,
                       title: 'Belum ada chat',
-                      subtitle: 'Mulai percakapan baru dengan tombol hijau di bawah',
+                      subtitle: 'Mulai percakapan baru lewat tombol kuning di bawah, atau tambah kontak dulu',
+                      actionLabel: 'Tambah kontak',
+                      onAction: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const NewChatScreen())),
                     ),
                   ])
                 : ListView.separated(
@@ -223,15 +227,16 @@ class _ChatsTabState extends State<ChatsTab> {
         showCheckmark: false,
         onSelected: (_) => setState(() => _filter = f),
         labelStyle: TextStyle(
+            fontFamily: AppTheme.fontBody,
             fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: selected
-                ? (dark ? AppTheme.waGreen : AppTheme.waGreenDeep)
+                ? (dark ? AppTheme.cartoonSky : AppTheme.cartoonNavyText)
                 : (dark ? AppTheme.waTextSecDark : AppTheme.waTextSecLight)),
         backgroundColor: dark ? AppTheme.waChipUnselDark : AppTheme.waChipUnselLight,
         selectedColor: dark ? AppTheme.waChipSelDark : AppTheme.waChipSelLight,
-        side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        side: BorderSide(color: dark ? AppTheme.dBorder : AppTheme.cartoonBorder, width: 1.2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         visualDensity: VisualDensity.compact,
       ),
     );
@@ -318,16 +323,17 @@ class _ChatTile extends StatelessWidget {
                   color: dark ? AppTheme.waGreen : AppTheme.waTeal),
             if (chat.unread > 0)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                 decoration: BoxDecoration(
-                  color: dark ? AppTheme.waTeal : AppTheme.waGreen,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppTheme.cartoonYellow,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppTheme.cartoonBorder, width: 1.2),
                 ),
                 child: Text('${chat.unread > 99 ? '99+' : chat.unread}',
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: AppTheme.cartoonNavyText,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700)),
+                        fontWeight: FontWeight.w800)),
               ),
           ]),
         ],
